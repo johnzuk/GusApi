@@ -11,6 +11,7 @@ use GusApi\Client\BuilderInterface;
 use GusApi\Client\GusApiClient;
 use GusApi\Exception\InvalidReportTypeException;
 use GusApi\Exception\InvalidServerResponseException;
+use GusApi\Exception\InvalidSessionException;
 use GusApi\Exception\InvalidUserKeyException;
 use GusApi\Exception\NotFoundException;
 use GusApi\Type\Request\GetBulkReport;
@@ -144,6 +145,7 @@ class GusApi
 
     /**
      * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
      *
      * @return SearchReport[]
@@ -159,6 +161,7 @@ class GusApi
 
     /**
      * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
      *
      * @return array|SearchReport[]
@@ -174,6 +177,7 @@ class GusApi
 
     /**
      * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
      *
      * @return array|SearchReport[]
@@ -191,6 +195,7 @@ class GusApi
      * @param string[] $nips
      *
      * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
      *
      * @return array|SearchReport[]
@@ -210,6 +215,7 @@ class GusApi
      * @param string[] $krses
      *
      * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
      *
      * @return array|SearchReport[]
@@ -229,6 +235,7 @@ class GusApi
      * @param string[] $regons
      *
      * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
      *
      * @return array|SearchReport[]
@@ -248,6 +255,7 @@ class GusApi
      * @param string[] $regons
      *
      * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
      *
      * @return array|SearchReport[]
@@ -266,6 +274,7 @@ class GusApi
     /**
      * @throws InvalidReportTypeException
      * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
      *
      * @return array<int, array<string, string>>
@@ -289,6 +298,7 @@ class GusApi
      *
      * @throws InvalidReportTypeException
      * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
      */
     public function getBulkReport(DateTimeImmutable $date, string $reportName): array
@@ -356,6 +366,7 @@ class GusApi
 
     /**
      * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
      *
      * @return SearchReport[]

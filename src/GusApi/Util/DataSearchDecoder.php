@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace GusApi\Util;
 
 use GusApi\Exception\InvalidServerResponseException;
+use GusApi\Exception\InvalidSessionException;
 use GusApi\Exception\NotFoundException;
 use GusApi\Type\Response\SearchDataResponse;
 use GusApi\Type\Response\SearchResponseCompanyData;
@@ -15,6 +16,7 @@ class DataSearchDecoder
 {
     /**
      * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
      */
     public static function decode(SearchResponseRaw $searchResponseRaw): SearchDataResponse

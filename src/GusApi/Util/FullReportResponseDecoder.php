@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace GusApi\Util;
 
 use GusApi\Exception\InvalidServerResponseException;
+use GusApi\Exception\InvalidSessionException;
 use GusApi\Exception\NotFoundException;
 use GusApi\Type\Response\GetFullReportResponse;
 use GusApi\Type\Response\GetFullReportResponseRaw;
@@ -14,6 +15,7 @@ class FullReportResponseDecoder
 {
     /**
      * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
      */
     public static function decode(GetFullReportResponseRaw $fullReportResponseRaw): GetFullReportResponse

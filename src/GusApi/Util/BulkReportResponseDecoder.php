@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace GusApi\Util;
 
 use GusApi\Exception\InvalidServerResponseException;
+use GusApi\Exception\InvalidSessionException;
 use GusApi\Exception\NotFoundException;
 use GusApi\Type\Response\GetBulkReportResponseRaw;
 use SimpleXMLElement;
@@ -13,6 +14,7 @@ class BulkReportResponseDecoder
 {
     /**
      * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
      *
      * @return list<string>

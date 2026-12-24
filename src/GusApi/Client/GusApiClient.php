@@ -6,7 +6,10 @@ namespace GusApi\Client;
 
 use GusApi\Context\ContextInterface;
 use GusApi\Exception\InvalidServerResponseException;
+use GusApi\Exception\InvalidSessionException;
 use GusApi\Exception\NotFoundException;
+use GusApi\ParamName;
+use GusApi\RegonConstantsInterface;
 use GusApi\Type\Request\GetBulkReport;
 use GusApi\Type\Request\GetFullReport;
 use GusApi\Type\Request\GetValue;
@@ -49,6 +52,7 @@ class GusApiClient
 
     /**
      * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
      */
     public function searchData(SearchData $searchData, string $sessionId): SearchDataResponse
@@ -58,26 +62,38 @@ class GusApiClient
          */
         $result = $this->call('DaneSzukajPodmioty', $searchData, $sessionId);
 
-        if ('' === $result->getDaneSzukajPodmiotyResult()) {
+        $response = DataSearchDecoder::decode($result);
+
+        if ([] === $response->getDaneSzukajResult()) {
+            $this->ensureActiveSession($sessionId);
+
             throw new NotFoundException('No data found');
         }
 
-        return DataSearchDecoder::decode($result);
+        return $response;
     }
 
     /**
      * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
      */
     public function getFullReport(GetFullReport $getFullReport, string $sessionId): GetFullReportResponse
     {
         $rawResponse = $this->call('DanePobierzPelnyRaport', $getFullReport, $sessionId);
 
-        return FullReportResponseDecoder::decode($rawResponse);
+        $response = FullReportResponseDecoder::decode($rawResponse);
+
+        if ([] === $response->getReport()) {
+            $this->ensureActiveSession($sessionId);
+        }
+
+        return $response;
     }
 
     /**
      * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
      *
      * @return list<string>
@@ -86,7 +102,25 @@ class GusApiClient
     {
         $rawResponse = $this->call('DanePobierzRaportZbiorczy', $getBulkReport, $sessionId);
 
-        return BulkReportResponseDecoder::decode($rawResponse);
+        $regons = BulkReportResponseDecoder::decode($rawResponse);
+
+        if ([] === $regons) {
+            $this->ensureActiveSession($sessionId);
+        }
+
+        return $regons;
+    }
+
+    /**
+     * @throws InvalidSessionException
+     */
+    private function ensureActiveSession(string $sessionId): void
+    {
+        $status = $this->getValue(new GetValue(ParamName::SESSION_STATUS), $sessionId)->getGetValueResult();
+
+        if (0 === (int) $status) {
+            throw new InvalidSessionException('Session is not active. Call login() again.', RegonConstantsInterface::SESSION_ERROR);
+        }
     }
 
     private function setHttpOptions(array $options): void

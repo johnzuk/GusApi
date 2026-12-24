@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace GusApi\Tests\Util;
 
 use GusApi\Exception\InvalidServerResponseException;
+use GusApi\Exception\InvalidSessionException;
 use GusApi\Exception\NotFoundException;
 use GusApi\Tests\GetContentTrait;
 use GusApi\Type\Response\GetBulkReportResponseRaw;
@@ -62,6 +63,16 @@ class BulkReportResponseDecoderTest extends TestCase
         $this->expectException(InvalidServerResponseException::class);
         $this->expectExceptionCode(5);
         $this->expectExceptionMessage('No access to the report.');
+        BulkReportResponseDecoder::decode($rawResponse);
+    }
+
+    public function testDecodeSessionError(): void
+    {
+        $rawResponse = new GetBulkReportResponseRaw('<root><dane><ErrorCode>7</ErrorCode><ErrorMessageEn>Session error.</ErrorMessageEn></dane></root>');
+
+        $this->expectException(InvalidSessionException::class);
+        $this->expectExceptionCode(7);
+        $this->expectExceptionMessage('Session error.');
         BulkReportResponseDecoder::decode($rawResponse);
     }
 }
