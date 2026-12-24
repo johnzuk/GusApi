@@ -136,6 +136,7 @@ class GusApi
     }
 
     /**
+     * @throws InvalidServerResponseException
      * @throws NotFoundException
      *
      * @return SearchReport[]
@@ -150,6 +151,7 @@ class GusApi
     }
 
     /**
+     * @throws InvalidServerResponseException
      * @throws NotFoundException
      *
      * @return array|SearchReport[]
@@ -164,6 +166,7 @@ class GusApi
     }
 
     /**
+     * @throws InvalidServerResponseException
      * @throws NotFoundException
      *
      * @return array|SearchReport[]
@@ -180,6 +183,7 @@ class GusApi
     /**
      * @param string[] $nips
      *
+     * @throws InvalidServerResponseException
      * @throws NotFoundException
      *
      * @return array|SearchReport[]
@@ -198,6 +202,7 @@ class GusApi
     /**
      * @param string[] $krses
      *
+     * @throws InvalidServerResponseException
      * @throws NotFoundException
      *
      * @return array|SearchReport[]
@@ -216,6 +221,7 @@ class GusApi
     /**
      * @param string[] $regons
      *
+     * @throws InvalidServerResponseException
      * @throws NotFoundException
      *
      * @return array|SearchReport[]
@@ -234,6 +240,7 @@ class GusApi
     /**
      * @param string[] $regons
      *
+     * @throws InvalidServerResponseException
      * @throws NotFoundException
      *
      * @return array|SearchReport[]
@@ -251,6 +258,8 @@ class GusApi
 
     /**
      * @throws InvalidReportTypeException
+     * @throws InvalidServerResponseException
+     * @throws NotFoundException
      *
      * @return array<int, array<string, string>>
      */
@@ -272,6 +281,8 @@ class GusApi
      * @return string[]
      *
      * @throws InvalidReportTypeException
+     * @throws InvalidServerResponseException
+     * @throws NotFoundException
      */
     public function getBulkReport(DateTimeImmutable $date, string $reportName): array
     {
@@ -337,6 +348,7 @@ class GusApi
     }
 
     /**
+     * @throws InvalidServerResponseException
      * @throws NotFoundException
      *
      * @return SearchReport[]

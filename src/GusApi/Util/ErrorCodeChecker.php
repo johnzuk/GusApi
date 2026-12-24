@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace GusApi\Util;
+
+use GusApi\Exception\InvalidServerResponseException;
+use GusApi\Exception\NotFoundException;
+use GusApi\RegonConstantsInterface;
+use SimpleXMLElement;
+
+class ErrorCodeChecker
+{
+    /**
+     * @throws InvalidServerResponseException
+     * @throws NotFoundException
+     */
+    public static function check(SimpleXMLElement $response): void
+    {
+        foreach ($response->dane as $element) {
+            $errorCode = (int) $element->ErrorCode;
+
+            if (RegonConstantsInterface::NOT_FOUND === $errorCode) {
+                throw new NotFoundException('No data found');
+            }
+
+            if (0 !== $errorCode) {
+                throw new InvalidServerResponseException((string) $element->ErrorMessageEn, $errorCode);
+            }
+        }
+    }
+}

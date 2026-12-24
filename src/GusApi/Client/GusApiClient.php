@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace GusApi\Client;
 
 use GusApi\Context\ContextInterface;
+use GusApi\Exception\InvalidServerResponseException;
 use GusApi\Exception\NotFoundException;
 use GusApi\Type\Request\GetBulkReport;
 use GusApi\Type\Request\GetFullReport;
@@ -47,6 +48,7 @@ class GusApiClient
     }
 
     /**
+     * @throws InvalidServerResponseException
      * @throws NotFoundException
      */
     public function searchData(SearchData $searchData, string $sessionId): SearchDataResponse
@@ -63,6 +65,10 @@ class GusApiClient
         return DataSearchDecoder::decode($result);
     }
 
+    /**
+     * @throws InvalidServerResponseException
+     * @throws NotFoundException
+     */
     public function getFullReport(GetFullReport $getFullReport, string $sessionId): GetFullReportResponse
     {
         $rawResponse = $this->call('DanePobierzPelnyRaport', $getFullReport, $sessionId);
@@ -71,6 +77,9 @@ class GusApiClient
     }
 
     /**
+     * @throws InvalidServerResponseException
+     * @throws NotFoundException
+     *
      * @return list<string>
      */
     public function getBulkReport(GetBulkReport $getBulkReport, string $sessionId): array

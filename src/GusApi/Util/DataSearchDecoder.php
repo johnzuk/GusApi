@@ -29,6 +29,8 @@ class DataSearchDecoder
             throw new InvalidServerResponseException('Invalid server response', 0, $e);
         }
 
+        ErrorCodeChecker::check($xmlElementsResponse);
+
         $elements = [];
 
         foreach ($xmlElementsResponse->dane as $resultData) {
@@ -38,18 +40,11 @@ class DataSearchDecoder
         return new SearchDataResponse($elements);
     }
 
-    /**
-     * @throws NotFoundException
-     */
     private static function decodeSingleResult(SimpleXMLElement $element): SearchResponseCompanyData
     {
         $result = new SearchResponseCompanyData();
 
         foreach ($element as $key => $item) {
-            if ('ErrorCode' === $key && 4 === (int) $item) {
-                throw new NotFoundException('No data found');
-            }
-
             $result->$key = (string) $item;
         }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace GusApi\Tests\Util;
 
 use GusApi\Exception\InvalidServerResponseException;
+use GusApi\Exception\NotFoundException;
 use GusApi\Tests\GetContentTrait;
 use GusApi\Type\Response\SearchDataResponse;
 use GusApi\Type\Response\SearchResponseCompanyData;
@@ -61,5 +62,24 @@ class DataSearchDecoderTest extends TestCase
         $expected = new SearchDataResponse([]);
 
         $this->assertEquals($expected, $decodedResponse);
+    }
+
+    public function testDecodeNotFoundError(): void
+    {
+        $rawResponse = new SearchResponseRaw('<root><dane><ErrorCode>4</ErrorCode><ErrorMessagePl>Nie znaleziono podmiotów.</ErrorMessagePl><ErrorMessageEn>No data found for the specified search criteria.</ErrorMessageEn></dane></root>');
+
+        $this->expectException(NotFoundException::class);
+        $this->expectExceptionMessage('No data found');
+        DataSearchDecoder::decode($rawResponse);
+    }
+
+    public function testDecodeOtherError(): void
+    {
+        $rawResponse = new SearchResponseRaw('<root><dane><ErrorCode>5</ErrorCode><ErrorMessagePl>Brak dostępu do raportu.</ErrorMessagePl><ErrorMessageEn>No access to the report.</ErrorMessageEn></dane></root>');
+
+        $this->expectException(InvalidServerResponseException::class);
+        $this->expectExceptionCode(5);
+        $this->expectExceptionMessage('No access to the report.');
+        DataSearchDecoder::decode($rawResponse);
     }
 }
