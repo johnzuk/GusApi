@@ -77,7 +77,14 @@ class GusApi
 
     public function logout(): bool
     {
-        return $this->apiClient->logout(new Logout($this->sessionId))->getWylogujResult();
+        $this->ensureSession();
+        $loggedOut = $this->apiClient->logout(new Logout($this->sessionId))->getWylogujResult();
+
+        if ($loggedOut) {
+            unset($this->sessionId);
+        }
+
+        return $loggedOut;
     }
 
     public function isLogged(): bool
