@@ -9,10 +9,10 @@ use GusApi\Exception\InvalidActionNameException;
 class SoapActionMapper
 {
     public const PUBLIC_NAMESPACE = 'http://CIS/BIR/PUBL/2014/07/IUslugaBIRzewnPubl/';
-    public const NAMESPACE = 'http://CIS/BIR/2014/07/IUslugaBIR/';
+    public const BASE_NAMESPACE = 'http://CIS/BIR/2014/07/IUslugaBIR/';
 
     public const ACTIONS = [
-        'GetValue' => self::NAMESPACE,
+        'GetValue' => self::BASE_NAMESPACE,
         'Zaloguj' => self::PUBLIC_NAMESPACE,
         'Wyloguj' => self::PUBLIC_NAMESPACE,
         'DaneSzukajPodmioty' => self::PUBLIC_NAMESPACE,
