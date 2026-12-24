@@ -6,6 +6,7 @@ namespace GusApi\Tests\Client;
 
 use GusApi\Client\GusApiClient;
 use GusApi\Context\Context;
+use GusApi\Exception\InvalidSessionException;
 use GusApi\Exception\NotFoundException;
 use GusApi\ParamName;
 use GusApi\Tests\GetContentTrait;
@@ -208,27 +209,77 @@ final class GusApiClientTest extends TestCase
 
     public function testSearchDataNotFound(): void
     {
-        $searchData = new SearchData(new SearchParameters(null, null, '0099112233', null, null, null, null));
-        $this->expectSoapCall(
-            'DaneSzukajPodmioty',
-            [
-                [
-                    'pParametryWyszukiwania' => [
-                        'Krs' => null,
-                        'Krsy' => null,
-                        'Nip' => '0099112233',
-                        'Nipy' => null,
-                        'Regon' => null,
-                        'Regony9zn' => null,
-                        'Regony14zn' => null,
-                    ],
-                ],
-            ],
-            new SearchResponseRaw('')
-        );
+        $this->expectSoapCalls([
+            'DaneSzukajPodmioty' => new SearchResponseRaw(''),
+            'GetValue' => new GetValueResponse('1'),
+        ]);
 
         $this->expectException(NotFoundException::class);
-        $this->gusApiClient->searchData($searchData, '1234567890');
+        $this->gusApiClient->searchData(self::searchByNip(), '1234567890');
+    }
+
+    public function testSearchDataNotFoundErrorDoesNotCheckSession(): void
+    {
+        $this->expectSoapCalls([
+            'DaneSzukajPodmioty' => new SearchResponseRaw('<root><dane><ErrorCode>4</ErrorCode></dane></root>'),
+        ]);
+
+        $this->expectException(NotFoundException::class);
+        $this->gusApiClient->searchData(self::searchByNip(), '1234567890');
+    }
+
+    public function testEmptySearchDataFailsWhenSessionIsNotActive(): void
+    {
+        $this->expectSoapCalls([
+            'DaneSzukajPodmioty' => new SearchResponseRaw(''),
+            'GetValue' => new GetValueResponse('0'),
+        ]);
+
+        $this->expectInvalidSession();
+        $this->gusApiClient->searchData(self::searchByNip(), '1234567890');
+    }
+
+    public function testEmptyFullReport(): void
+    {
+        $this->expectSoapCalls([
+            'DanePobierzPelnyRaport' => new GetFullReportResponseRaw(''),
+            'GetValue' => new GetValueResponse('1'),
+        ]);
+
+        $report = $this->gusApiClient->getFullReport(new GetFullReport('00112233445566', 'BIR12TypPodmiotu'), '1234567890');
+        self::assertSame([], $report->getReport());
+    }
+
+    public function testEmptyFullReportFailsWhenSessionIsNotActive(): void
+    {
+        $this->expectSoapCalls([
+            'DanePobierzPelnyRaport' => new GetFullReportResponseRaw(''),
+            'GetValue' => new GetValueResponse('0'),
+        ]);
+
+        $this->expectInvalidSession();
+        $this->gusApiClient->getFullReport(new GetFullReport('00112233445566', 'BIR12TypPodmiotu'), '1234567890');
+    }
+
+    public function testEmptyBulkReport(): void
+    {
+        $this->expectSoapCalls([
+            'DanePobierzRaportZbiorczy' => new GetBulkReportResponseRaw(''),
+            'GetValue' => new GetValueResponse('1'),
+        ]);
+
+        self::assertSame([], $this->gusApiClient->getBulkReport(new GetBulkReport('2019-01-01', 'BIR11NowePodmiotyPrawneOrazDzialalnosciOsFizycznych'), '1234567890'));
+    }
+
+    public function testEmptyBulkReportFailsWhenSessionIsNotActive(): void
+    {
+        $this->expectSoapCalls([
+            'DanePobierzRaportZbiorczy' => new GetBulkReportResponseRaw(''),
+            'GetValue' => new GetValueResponse('0'),
+        ]);
+
+        $this->expectInvalidSession();
+        $this->gusApiClient->getBulkReport(new GetBulkReport('2019-01-01', 'BIR11NowePodmiotyPrawneOrazDzialalnosciOsFizycznych'), '1234567890');
     }
 
     public function testGetBulkReport(): void
@@ -358,6 +409,37 @@ final class GusApiClientTest extends TestCase
             ]),
             $this->gusApiClient->getFullReport($searchData, '1234567890')
         );
+    }
+
+    private static function searchByNip(): SearchData
+    {
+        return new SearchData(new SearchParameters(null, null, '0099112233', null, null, null, null));
+    }
+
+    private function expectInvalidSession(): void
+    {
+        $this->expectException(InvalidSessionException::class);
+        $this->expectExceptionCode(7);
+        $this->expectExceptionMessage('Session is not active. Call login() again.');
+    }
+
+    /**
+     * Expects each of the operations to be called once, and no other calls.
+     *
+     * @param array<string, object> $results
+     */
+    private function expectSoapCalls(array $results): void
+    {
+        $this->soap
+            ->expects(self::exactly(\count($results)))
+            ->method('__soapCall')
+            ->willReturnCallback(static function (string $action) use (&$results): object {
+                self::assertArrayHasKey($action, $results);
+                $result = $results[$action];
+                unset($results[$action]);
+
+                return $result;
+            });
     }
 
     /**

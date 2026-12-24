@@ -11,6 +11,7 @@ use GusApi\Client\BuilderInterface;
 use GusApi\Client\GusApiClient;
 use GusApi\Exception\InvalidReportTypeException;
 use GusApi\Exception\InvalidServerResponseException;
+use GusApi\Exception\InvalidSessionException;
 use GusApi\Exception\InvalidUserKeyException;
 use GusApi\Exception\NotFoundException;
 use GusApi\Type\Request\GetBulkReport;
@@ -36,6 +37,9 @@ class GusApi
     protected GusApiClient $apiClient;
     private string $sessionId;
 
+    /**
+     * @throws \SoapFault
+     */
     public function __construct(private string $userKey, string $env = 'prod', ?BuilderInterface $builder = null)
     {
         $builder ??= new Builder($env);
@@ -61,6 +65,7 @@ class GusApi
 
     /**
      * @throws InvalidUserKeyException
+     * @throws \SoapFault
      */
     public function login(): bool
     {
@@ -75,11 +80,24 @@ class GusApi
         return true;
     }
 
+    /**
+     * @throws \SoapFault
+     */
     public function logout(): bool
     {
-        return $this->apiClient->logout(new Logout($this->sessionId))->getWylogujResult();
+        $this->ensureSession();
+        $loggedOut = $this->apiClient->logout(new Logout($this->sessionId))->getWylogujResult();
+
+        if ($loggedOut) {
+            unset($this->sessionId);
+        }
+
+        return $loggedOut;
     }
 
+    /**
+     * @throws \SoapFault
+     */
     public function isLogged(): bool
     {
         if (!isset($this->sessionId)) {
@@ -91,6 +109,7 @@ class GusApi
 
     /**
      * @throws InvalidServerResponseException
+     * @throws \SoapFault
      */
     public function dataStatus(): DateTimeImmutable
     {
@@ -121,6 +140,8 @@ class GusApi
      * <b>2</b> - service technical break <br>
      * </p>.
      *
+     * @throws \SoapFault
+     *
      * @return int actual service status
      */
     public function serviceStatus(): int
@@ -130,13 +151,19 @@ class GusApi
         return (int) $result->getGetValueResult();
     }
 
+    /**
+     * @throws \SoapFault
+     */
     public function serviceMessage(): string
     {
         return $this->apiClient->getValue(new GetValue(ParamName::SERVICE_MESSAGE))->getGetValueResult();
     }
 
     /**
+     * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
+     * @throws \SoapFault
      *
      * @return SearchReport[]
      */
@@ -150,7 +177,10 @@ class GusApi
     }
 
     /**
+     * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
+     * @throws \SoapFault
      *
      * @return array|SearchReport[]
      */
@@ -164,7 +194,10 @@ class GusApi
     }
 
     /**
+     * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
+     * @throws \SoapFault
      *
      * @return array|SearchReport[]
      */
@@ -180,7 +213,10 @@ class GusApi
     /**
      * @param string[] $nips
      *
+     * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
+     * @throws \SoapFault
      *
      * @return array|SearchReport[]
      */
@@ -198,7 +234,10 @@ class GusApi
     /**
      * @param string[] $krses
      *
+     * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
+     * @throws \SoapFault
      *
      * @return array|SearchReport[]
      */
@@ -216,7 +255,10 @@ class GusApi
     /**
      * @param string[] $regons
      *
+     * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
+     * @throws \SoapFault
      *
      * @return array|SearchReport[]
      */
@@ -234,7 +276,10 @@ class GusApi
     /**
      * @param string[] $regons
      *
+     * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
+     * @throws \SoapFault
      *
      * @return array|SearchReport[]
      */
@@ -251,6 +296,10 @@ class GusApi
 
     /**
      * @throws InvalidReportTypeException
+     * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
+     * @throws NotFoundException
+     * @throws \SoapFault
      *
      * @return array<int, array<string, string>>
      */
@@ -272,6 +321,10 @@ class GusApi
      * @return string[]
      *
      * @throws InvalidReportTypeException
+     * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
+     * @throws NotFoundException
+     * @throws \SoapFault
      */
     public function getBulkReport(DateTimeImmutable $date, string $reportName): array
     {
@@ -292,6 +345,8 @@ class GusApi
 
     /**
      * Return message code if search not found record.
+     *
+     * @throws \SoapFault
      */
     public function getMessageCode(): int
     {
@@ -306,6 +361,8 @@ class GusApi
 
     /**
      * Return message text id search not found record.
+     *
+     * @throws \SoapFault
      */
     public function getMessage(): string
     {
@@ -315,6 +372,9 @@ class GusApi
         return $result->getGetValueResult();
     }
 
+    /**
+     * @throws \SoapFault
+     */
     public function getSessionStatus(): int
     {
         $this->ensureSession();
@@ -337,6 +397,8 @@ class GusApi
     }
 
     /**
+     * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
      *
      * @return SearchReport[]

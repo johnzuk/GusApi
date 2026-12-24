@@ -46,11 +46,11 @@ use GusApi\GusApi;
 use GusApi\ReportTypes;
 use GusApi\BulkReportTypes;
 
-$gus = new GusApi('your api key here');
-//for development server use:
-//$gus = new GusApi('abcde12345abcde12345', 'dev');
-
 try {
+    $gus = new GusApi('your api key here');
+    //for development server use:
+    //$gus = new GusApi('abcde12345abcde12345', 'dev');
+
     $nipToCheck = 'xxxxxxxxxx'; //change to valid nip value
     $gus->login();
 
@@ -82,10 +82,28 @@ try {
         $gus->getMessageCode(),
         $gus->getMessage()
     );
+} catch (SoapFault $e) {
+    echo 'Connection or SOAP error: ' . $e->getMessage();
 }
 
 ```
 
+Timeouts and other SOAP options
+======================
+Pass extra [`SoapClient` options](https://www.php.net/manual/en/soapclient.construct.php) and the number of seconds to wait for data from the server to the `Builder`:
+
+```php
+use GusApi\Client\Builder;
+use GusApi\GusApi;
+
+$gus = new GusApi('your api key here', 'prod', new Builder(
+    'prod',
+    soapOptions: ['connection_timeout' => 5],
+    socketTimeout: 10
+));
+```
+
+`connection_timeout` limits only the connection to the service. Without `socketTimeout`, the `default_socket_timeout` ini setting (60 seconds by default) limits the wait for a response.
                         
 ## Stargazers over time
 [![Stargazers over time](https://starchart.cc/johnzuk/GusApi.svg?variant=light)](https://starchart.cc/johnzuk/GusApi)

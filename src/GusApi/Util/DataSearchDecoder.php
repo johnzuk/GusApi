@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace GusApi\Util;
 
 use GusApi\Exception\InvalidServerResponseException;
+use GusApi\Exception\InvalidSessionException;
 use GusApi\Exception\NotFoundException;
 use GusApi\Type\Response\SearchDataResponse;
 use GusApi\Type\Response\SearchResponseCompanyData;
@@ -15,6 +16,7 @@ class DataSearchDecoder
 {
     /**
      * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
      */
     public static function decode(SearchResponseRaw $searchResponseRaw): SearchDataResponse
@@ -30,26 +32,29 @@ class DataSearchDecoder
         }
 
         $elements = [];
+        $notFound = null;
 
         foreach ($xmlElementsResponse->dane as $resultData) {
-            $elements[] = self::decodeSingleResult($resultData);
+            try {
+                ErrorCodeChecker::checkElement($resultData);
+                $elements[] = self::decodeSingleResult($resultData);
+            } catch (NotFoundException $e) {
+                $notFound = $e;
+            }
+        }
+
+        if ([] === $elements && null !== $notFound) {
+            throw $notFound;
         }
 
         return new SearchDataResponse($elements);
     }
 
-    /**
-     * @throws NotFoundException
-     */
     private static function decodeSingleResult(SimpleXMLElement $element): SearchResponseCompanyData
     {
         $result = new SearchResponseCompanyData();
 
         foreach ($element as $key => $item) {
-            if ('ErrorCode' === $key && 4 === (int) $item) {
-                throw new NotFoundException('No data found');
-            }
-
             $result->$key = (string) $item;
         }
 

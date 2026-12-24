@@ -6,12 +6,16 @@ namespace GusApi\Type\Response;
 
 class GetFullReportResponseRaw
 {
-    public function __construct(public string $DanePobierzPelnyRaportResult)
+    // Not promoted: ext-soap skips the constructor, so the property needs its own default.
+    public ?string $DanePobierzPelnyRaportResult = null;
+
+    public function __construct(?string $DanePobierzPelnyRaportResult = null)
     {
+        $this->DanePobierzPelnyRaportResult = $DanePobierzPelnyRaportResult;
     }
 
     public function getDanePobierzPelnyRaportResult(): string
     {
-        return $this->DanePobierzPelnyRaportResult;
+        return $this->DanePobierzPelnyRaportResult ?? '';
     }
 }

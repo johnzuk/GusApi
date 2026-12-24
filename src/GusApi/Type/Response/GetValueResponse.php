@@ -6,12 +6,16 @@ namespace GusApi\Type\Response;
 
 class GetValueResponse
 {
-    public function __construct(public string $GetValueResult)
+    // Not promoted: ext-soap skips the constructor, so the property needs its own default.
+    public ?string $GetValueResult = null;
+
+    public function __construct(?string $GetValueResult = null)
     {
+        $this->GetValueResult = $GetValueResult;
     }
 
     public function getGetValueResult(): string
     {
-        return $this->GetValueResult;
+        return $this->GetValueResult ?? '';
     }
 }

@@ -87,6 +87,30 @@ final class GusApiTest extends TestCase
             ->willReturn(new LogoutResponse(true));
 
         self::assertTrue($this->api->logout());
+        self::assertFalse($this->api->isLogged());
+
+        $this->expectException(\BadMethodCallException::class);
+        $this->expectExceptionMessage('Session is not started. Call login() first.');
+        $this->api->getSessionId();
+    }
+
+    public function testLogoutKeepsSessionWhenItFails(): void
+    {
+        $this->loginApiWithSessionId('12sessionid21');
+        $this->apiClient
+            ->expects(self::once())
+            ->method('logout')
+            ->willReturn(new LogoutResponse(false));
+
+        self::assertFalse($this->api->logout());
+        self::assertSame('12sessionid21', $this->api->getSessionId());
+    }
+
+    public function testLogoutFailsWhenNotLoggedIn(): void
+    {
+        $this->expectException(\BadMethodCallException::class);
+        $this->expectExceptionMessage('Session is not started. Call login() first.');
+        $this->api->logout();
     }
 
     public function testIsLogged(): void
