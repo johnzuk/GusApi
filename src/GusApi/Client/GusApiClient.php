@@ -35,16 +35,25 @@ class GusApiClient
     {
     }
 
+    /**
+     * @throws \SoapFault
+     */
     public function login(Login $login): LoginResponse
     {
         return $this->call('Zaloguj', $login);
     }
 
+    /**
+     * @throws \SoapFault
+     */
     public function logout(Logout $logout): LogoutResponse
     {
         return $this->call('Wyloguj', $logout);
     }
 
+    /**
+     * @throws \SoapFault
+     */
     public function getValue(GetValue $getValue, ?string $sessionId = null): GetValueResponse
     {
         return $this->call('GetValue', $getValue, $sessionId);
@@ -54,6 +63,7 @@ class GusApiClient
      * @throws InvalidServerResponseException
      * @throws InvalidSessionException
      * @throws NotFoundException
+     * @throws \SoapFault
      */
     public function searchData(SearchData $searchData, string $sessionId): SearchDataResponse
     {
@@ -77,6 +87,7 @@ class GusApiClient
      * @throws InvalidServerResponseException
      * @throws InvalidSessionException
      * @throws NotFoundException
+     * @throws \SoapFault
      */
     public function getFullReport(GetFullReport $getFullReport, string $sessionId): GetFullReportResponse
     {
@@ -95,6 +106,7 @@ class GusApiClient
      * @throws InvalidServerResponseException
      * @throws InvalidSessionException
      * @throws NotFoundException
+     * @throws \SoapFault
      *
      * @return list<string>
      */

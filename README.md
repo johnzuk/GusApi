@@ -46,11 +46,11 @@ use GusApi\GusApi;
 use GusApi\ReportTypes;
 use GusApi\BulkReportTypes;
 
-$gus = new GusApi('your api key here');
-//for development server use:
-//$gus = new GusApi('abcde12345abcde12345', 'dev');
-
 try {
+    $gus = new GusApi('your api key here');
+    //for development server use:
+    //$gus = new GusApi('abcde12345abcde12345', 'dev');
+
     $nipToCheck = 'xxxxxxxxxx'; //change to valid nip value
     $gus->login();
 
@@ -82,6 +82,8 @@ try {
         $gus->getMessageCode(),
         $gus->getMessage()
     );
+} catch (SoapFault $e) {
+    echo 'Connection or SOAP error: ' . $e->getMessage();
 }
 
 ```
