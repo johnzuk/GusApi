@@ -68,6 +68,7 @@ final class GusApiTest extends TestCase
     public function testLoginWillThrowExceptionWhenResponseIsEmpty(): void
     {
         $this->expectException(InvalidUserKeyException::class);
+        $this->expectExceptionMessageMatches('/^User key is invalid$/');
         $this->apiClient
             ->expects(self::once())
             ->method('login')
