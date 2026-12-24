@@ -101,7 +101,7 @@ class GusApi
         );
 
         $dataStatus = DateTimeImmutable::createFromFormat(
-            self::SERVICE_STATUS_DATE_FORMAT,
+            '!' . self::SERVICE_STATUS_DATE_FORMAT,
             $result->getGetValueResult(),
             new DateTimeZone(self::SERVICE_TIME_ZONE)
         );
