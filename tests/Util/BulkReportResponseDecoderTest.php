@@ -75,4 +75,12 @@ class BulkReportResponseDecoderTest extends TestCase
         $this->expectExceptionMessage('Session error.');
         BulkReportResponseDecoder::decode($rawResponse);
     }
+
+    public function testDecodeNotFoundErrorNextToData(): void
+    {
+        $rawResponse = new GetBulkReportResponseRaw('<root><dane><regon>123456789</regon></dane><dane><ErrorCode>4</ErrorCode></dane></root>');
+
+        $this->expectException(NotFoundException::class);
+        BulkReportResponseDecoder::decode($rawResponse);
+    }
 }

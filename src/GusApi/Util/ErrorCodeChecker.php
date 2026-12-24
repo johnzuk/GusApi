@@ -20,19 +20,29 @@ class ErrorCodeChecker
     public static function check(SimpleXMLElement $response): void
     {
         foreach ($response->dane as $element) {
-            $errorCode = (int) $element->ErrorCode;
+            self::checkElement($element);
+        }
+    }
 
-            if (RegonConstantsInterface::NOT_FOUND === $errorCode) {
-                throw new NotFoundException('No data found');
-            }
+    /**
+     * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
+     * @throws NotFoundException
+     */
+    public static function checkElement(SimpleXMLElement $element): void
+    {
+        $errorCode = (int) $element->ErrorCode;
 
-            if (RegonConstantsInterface::SESSION_ERROR === $errorCode) {
-                throw new InvalidSessionException((string) $element->ErrorMessageEn, $errorCode);
-            }
+        if (RegonConstantsInterface::NOT_FOUND === $errorCode) {
+            throw new NotFoundException('No data found');
+        }
 
-            if (0 !== $errorCode) {
-                throw new InvalidServerResponseException((string) $element->ErrorMessageEn, $errorCode);
-            }
+        if (RegonConstantsInterface::SESSION_ERROR === $errorCode) {
+            throw new InvalidSessionException((string) $element->ErrorMessageEn, $errorCode);
+        }
+
+        if (0 !== $errorCode) {
+            throw new InvalidServerResponseException((string) $element->ErrorMessageEn, $errorCode);
         }
     }
 }

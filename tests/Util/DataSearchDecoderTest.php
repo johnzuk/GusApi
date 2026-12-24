@@ -93,4 +93,30 @@ class DataSearchDecoderTest extends TestCase
         $this->expectExceptionMessage('Session error.');
         DataSearchDecoder::decode($rawResponse);
     }
+
+    public function testDecodeSkipsNotFoundEntries(): void
+    {
+        $rawResponse = new SearchResponseRaw('<root><dane><ErrorCode>4</ErrorCode></dane><dane><Regon>123456789</Regon></dane><dane><ErrorCode>4</ErrorCode></dane></root>');
+        $company = new SearchResponseCompanyData();
+        $company->Regon = '123456789';
+
+        $this->assertEquals(new SearchDataResponse([$company]), DataSearchDecoder::decode($rawResponse));
+    }
+
+    public function testDecodeOnlyNotFoundEntries(): void
+    {
+        $rawResponse = new SearchResponseRaw('<root><dane><ErrorCode>4</ErrorCode></dane><dane><ErrorCode>4</ErrorCode></dane></root>');
+
+        $this->expectException(NotFoundException::class);
+        DataSearchDecoder::decode($rawResponse);
+    }
+
+    public function testDecodeOtherErrorNextToFoundAndNotFoundEntries(): void
+    {
+        $rawResponse = new SearchResponseRaw('<root><dane><ErrorCode>4</ErrorCode></dane><dane><Regon>123456789</Regon></dane><dane><ErrorCode>5</ErrorCode></dane></root>');
+
+        $this->expectException(InvalidServerResponseException::class);
+        $this->expectExceptionCode(5);
+        DataSearchDecoder::decode($rawResponse);
+    }
 }

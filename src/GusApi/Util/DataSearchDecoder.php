@@ -31,12 +31,20 @@ class DataSearchDecoder
             throw new InvalidServerResponseException('Invalid server response', 0, $e);
         }
 
-        ErrorCodeChecker::check($xmlElementsResponse);
-
         $elements = [];
+        $notFound = null;
 
         foreach ($xmlElementsResponse->dane as $resultData) {
-            $elements[] = self::decodeSingleResult($resultData);
+            try {
+                ErrorCodeChecker::checkElement($resultData);
+                $elements[] = self::decodeSingleResult($resultData);
+            } catch (NotFoundException $e) {
+                $notFound = $e;
+            }
+        }
+
+        if ([] === $elements && null !== $notFound) {
+            throw $notFound;
         }
 
         return new SearchDataResponse($elements);
