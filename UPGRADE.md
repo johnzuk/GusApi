@@ -12,6 +12,16 @@ GusApi
 
 * `GusApi::logout()` throws `BadMethodCallException` when called before `login()`. After a successful logout the session ID is cleared, so methods that need a session, including `getSessionId()`, throw the same exception until you call `login()` again.
 
+* `GusApi::getBulkReport()` converts the given date to the `Europe/Warsaw` time zone. A date without a time created in a time zone east of Warsaw becomes the previous day, so pass the time zone explicitly: `new DateTimeImmutable('yesterday', new DateTimeZone('Europe/Warsaw'))`.
+
+* `GusApi::dataStatus()` returns midnight in the `Europe/Warsaw` time zone. Previously the result contained the current time of day.
+
+* The `InvalidUserKeyException` message no longer contains the user key.
+
+SoapActionMapper
+-------
+* Const `SoapActionMapper::NAMESPACE` has been renamed to `SoapActionMapper::BASE_NAMESPACE`.
+
 Response classes
 -------
 * The public result properties of `LoginResponse`, `LogoutResponse`, `GetValueResponse`, `SearchResponseRaw`, `GetFullReportResponseRaw` and `GetBulkReportResponseRaw` are nullable. Use the getters, which still return a `string` (or `bool` for logout).
