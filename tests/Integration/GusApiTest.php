@@ -20,7 +20,16 @@ final class GusApiTest extends TestCase
 
     public static function setUpBeforeClass(): void
     {
-        self::$apiClient = new GusApi('abcde12345abcde12345', 'dev');
+        try {
+            self::$apiClient = new GusApi('abcde12345abcde12345', 'dev');
+        } catch (\SoapFault $e) {
+            if (str_contains($e->getMessage(), "Couldn't load from")) {
+                self::markTestSkipped('GUS test service is unavailable: ' . $e->getMessage());
+            }
+
+            throw $e;
+        }
+
         self::$apiClient->login();
     }
 

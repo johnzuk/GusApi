@@ -16,8 +16,16 @@ use SoapFault;
 
 final class Builder implements BuilderInterface
 {
-    public function __construct(private string $environment, private ?GusApiClient $gusApiClient = null)
-    {
+    /**
+     * @param array{stream_context?: resource, classmap?: array<string, class-string>, ...} $soapOptions   options merged over the default ones
+     * @param int|null                                                                      $socketTimeout seconds to wait for data from the server, null to use default_socket_timeout
+     */
+    public function __construct(
+        private string $environment,
+        private ?GusApiClient $gusApiClient = null,
+        private array $soapOptions = [],
+        private ?int $socketTimeout = null
+    ) {
     }
 
     /**
@@ -32,10 +40,12 @@ final class Builder implements BuilderInterface
         $env = EnvironmentFactory::create($this->environment);
         $context = new Context();
 
+        if (isset($this->soapOptions['stream_context'])) {
+            // GusApiClient sends the session ID through its own context, so only the settings are copied.
+            $context->setParameters(stream_context_get_params($this->soapOptions['stream_context']));
+        }
+
         $options = [
-            'soap_version' => \SOAP_1_2,
-            'trace' => true,
-            'style' => \SOAP_DOCUMENT,
             'stream_context' => $context->getContext(),
             'classmap' => [
                 'ZalogujResponse' => LoginResponse::class,
@@ -44,12 +54,17 @@ final class Builder implements BuilderInterface
                 'DaneSzukajPodmiotyResponse' => SearchResponseRaw::class,
                 'DanePobierzPelnyRaportResponse' => GetFullReportResponseRaw::class,
                 'DanePobierzRaportZbiorczyResponse' => GetBulkReportResponseRaw::class,
-            ],
+            ] + ($this->soapOptions['classmap'] ?? []),
+        ] + $this->soapOptions + [
+            'soap_version' => \SOAP_1_2,
+            'trace' => true,
+            'style' => \SOAP_DOCUMENT,
         ];
 
         $soap = new SoapClient(
             $env->getWSDLUrl(),
-            $options
+            $options,
+            $this->socketTimeout
         );
 
         return new GusApiClient($soap, $env->getServerLocationUrl(), $context);

@@ -1,3 +1,21 @@
+# UPGRADE FROM 6.x to 7.0
+
+GusApi
+-------
+* When a search or report comes back empty and the session is no longer active, `GusApi\Exception\InvalidSessionException` is thrown. Previously searches threw `NotFoundException` and reports returned `[]`. Call `login()` again and repeat the request. The status check makes one extra request for each empty result.
+
+* Error entries returned by GUS now throw exceptions in searches and reports: `NotFoundException` for code 4, `InvalidSessionException` for code 7 and `InvalidServerResponseException` for other codes. If you read `ErrorCode` from the `getFullReport()` result, catch these exceptions instead. `InvalidSessionException` extends `InvalidServerResponseException`, so catch it first if you handle them differently.
+
+* Searches with several identifiers skip "not found" entries and throw `NotFoundException` only when no company was found. The result can contain fewer companies than requested, so compare it with your identifiers if you need all of them.
+
+* A search reply without any entries throws `NotFoundException` instead of returning `[]`.
+
+* `GusApi::logout()` throws `BadMethodCallException` when called before `login()`. After a successful logout the session ID is cleared, so methods that need a session, including `getSessionId()`, throw the same exception until you call `login()` again.
+
+Response classes
+-------
+* The public result properties of `LoginResponse`, `LogoutResponse`, `GetValueResponse`, `SearchResponseRaw`, `GetFullReportResponseRaw` and `GetBulkReportResponseRaw` are nullable. Use the getters, which still return a `string` (or `bool` for logout).
+
 # UPGRADE FROM 5.x to 6.0
 
 Installation

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace GusApi\Tests\Util;
 
 use GusApi\Exception\InvalidServerResponseException;
+use GusApi\Exception\InvalidSessionException;
+use GusApi\Exception\NotFoundException;
 use GusApi\Tests\GetContentTrait;
 use GusApi\Type\Response\GetFullReportResponseRaw;
 use GusApi\Util\FullReportResponseDecoder;
@@ -80,5 +82,42 @@ final class FullReportResponseDecoderTest extends TestCase
         $rawReport = new GetFullReportResponseRaw('Invalid XML structure');
         $this->expectException(InvalidServerResponseException::class);
         FullReportResponseDecoder::decode($rawReport);
+    }
+
+    public function testDecodeNotFoundError(): void
+    {
+        $rawResponse = new GetFullReportResponseRaw('<root><dane><ErrorCode>4</ErrorCode><ErrorMessagePl>Nie znaleziono podmiotów.</ErrorMessagePl><ErrorMessageEn>No data found for the specified search criteria.</ErrorMessageEn></dane></root>');
+
+        $this->expectException(NotFoundException::class);
+        $this->expectExceptionMessage('No data found');
+        FullReportResponseDecoder::decode($rawResponse);
+    }
+
+    public function testDecodeOtherError(): void
+    {
+        $rawResponse = new GetFullReportResponseRaw('<root><dane><ErrorCode>5</ErrorCode><ErrorMessagePl>Brak dostępu do raportu.</ErrorMessagePl><ErrorMessageEn>No access to the report.</ErrorMessageEn></dane></root>');
+
+        $this->expectException(InvalidServerResponseException::class);
+        $this->expectExceptionCode(5);
+        $this->expectExceptionMessage('No access to the report.');
+        FullReportResponseDecoder::decode($rawResponse);
+    }
+
+    public function testDecodeSessionError(): void
+    {
+        $rawResponse = new GetFullReportResponseRaw('<root><dane><ErrorCode>7</ErrorCode><ErrorMessageEn>Session error.</ErrorMessageEn></dane></root>');
+
+        $this->expectException(InvalidSessionException::class);
+        $this->expectExceptionCode(7);
+        $this->expectExceptionMessage('Session error.');
+        FullReportResponseDecoder::decode($rawResponse);
+    }
+
+    public function testDecodeNotFoundErrorNextToData(): void
+    {
+        $rawResponse = new GetFullReportResponseRaw('<root><dane><regon>123456789</regon></dane><dane><ErrorCode>4</ErrorCode></dane></root>');
+
+        $this->expectException(NotFoundException::class);
+        FullReportResponseDecoder::decode($rawResponse);
     }
 }

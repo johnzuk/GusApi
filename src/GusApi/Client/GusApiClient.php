@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace GusApi\Client;
 
 use GusApi\Context\ContextInterface;
+use GusApi\Exception\InvalidServerResponseException;
+use GusApi\Exception\InvalidSessionException;
 use GusApi\Exception\NotFoundException;
+use GusApi\ParamName;
+use GusApi\RegonConstantsInterface;
 use GusApi\Type\Request\GetBulkReport;
 use GusApi\Type\Request\GetFullReport;
 use GusApi\Type\Request\GetValue;
@@ -31,23 +35,35 @@ class GusApiClient
     {
     }
 
+    /**
+     * @throws \SoapFault
+     */
     public function login(Login $login): LoginResponse
     {
         return $this->call('Zaloguj', $login);
     }
 
+    /**
+     * @throws \SoapFault
+     */
     public function logout(Logout $logout): LogoutResponse
     {
         return $this->call('Wyloguj', $logout);
     }
 
+    /**
+     * @throws \SoapFault
+     */
     public function getValue(GetValue $getValue, ?string $sessionId = null): GetValueResponse
     {
         return $this->call('GetValue', $getValue, $sessionId);
     }
 
     /**
+     * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
      * @throws NotFoundException
+     * @throws \SoapFault
      */
     public function searchData(SearchData $searchData, string $sessionId): SearchDataResponse
     {
@@ -56,28 +72,67 @@ class GusApiClient
          */
         $result = $this->call('DaneSzukajPodmioty', $searchData, $sessionId);
 
-        if ('' === $result->getDaneSzukajPodmiotyResult()) {
+        $response = DataSearchDecoder::decode($result);
+
+        if ([] === $response->getDaneSzukajResult()) {
+            $this->ensureActiveSession($sessionId);
+
             throw new NotFoundException('No data found');
         }
 
-        return DataSearchDecoder::decode($result);
+        return $response;
     }
 
+    /**
+     * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
+     * @throws NotFoundException
+     * @throws \SoapFault
+     */
     public function getFullReport(GetFullReport $getFullReport, string $sessionId): GetFullReportResponse
     {
         $rawResponse = $this->call('DanePobierzPelnyRaport', $getFullReport, $sessionId);
 
-        return FullReportResponseDecoder::decode($rawResponse);
+        $response = FullReportResponseDecoder::decode($rawResponse);
+
+        if ([] === $response->getReport()) {
+            $this->ensureActiveSession($sessionId);
+        }
+
+        return $response;
     }
 
     /**
+     * @throws InvalidServerResponseException
+     * @throws InvalidSessionException
+     * @throws NotFoundException
+     * @throws \SoapFault
+     *
      * @return list<string>
      */
     public function getBulkReport(GetBulkReport $getBulkReport, string $sessionId): array
     {
         $rawResponse = $this->call('DanePobierzRaportZbiorczy', $getBulkReport, $sessionId);
 
-        return BulkReportResponseDecoder::decode($rawResponse);
+        $regons = BulkReportResponseDecoder::decode($rawResponse);
+
+        if ([] === $regons) {
+            $this->ensureActiveSession($sessionId);
+        }
+
+        return $regons;
+    }
+
+    /**
+     * @throws InvalidSessionException
+     */
+    private function ensureActiveSession(string $sessionId): void
+    {
+        $status = $this->getValue(new GetValue(ParamName::SESSION_STATUS), $sessionId)->getGetValueResult();
+
+        if (0 === (int) $status) {
+            throw new InvalidSessionException('Session is not active. Call login() again.', RegonConstantsInterface::SESSION_ERROR);
+        }
     }
 
     private function setHttpOptions(array $options): void
