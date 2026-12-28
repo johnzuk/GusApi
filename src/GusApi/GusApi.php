@@ -36,13 +36,16 @@ class GusApi
     protected GusApiClient $apiClient;
     private string $sessionId;
 
-    public function __construct(private string $userKey, string $env = 'prod', ?BuilderInterface $builder = null)
-    {
+    public function __construct(
+        #[\SensitiveParameter] private string $userKey,
+        string $env = 'prod',
+        ?BuilderInterface $builder = null
+    ) {
         $builder ??= new Builder($env);
         $this->apiClient = $builder->build();
     }
 
-    public static function createWithApiClient(string $userKey, GusApiClient $apiClient): self
+    public static function createWithApiClient(#[\SensitiveParameter] string $userKey, GusApiClient $apiClient): self
     {
         return new self($userKey, 'prod', new Builder('prod', $apiClient));
     }
@@ -67,7 +70,7 @@ class GusApi
         $result = $this->apiClient->login(new Login($this->userKey));
 
         if (empty($result->getZalogujResult())) {
-            throw new InvalidUserKeyException(sprintf("User key '%s' is invalid", $this->userKey));
+            throw new InvalidUserKeyException('User key is invalid');
         }
 
         $this->sessionId = $result->getZalogujResult();

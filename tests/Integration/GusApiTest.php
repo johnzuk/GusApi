@@ -102,7 +102,7 @@ final class GusApiTest extends TestCase
     public function testInvalidKey(): void
     {
         $apiClient = new GusApi('invalid-key', 'dev');
-        $this->expectExceptionObject(new InvalidUserKeyException('User key \'invalid-key\' is invalid'));
+        $this->expectExceptionObject(new InvalidUserKeyException('User key is invalid'));
         $apiClient->login();
     }
 
