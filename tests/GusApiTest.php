@@ -68,6 +68,7 @@ final class GusApiTest extends TestCase
     public function testLoginWillThrowExceptionWhenResponseIsEmpty(): void
     {
         $this->expectException(InvalidUserKeyException::class);
+        $this->expectExceptionMessageMatches('/^User key is invalid$/');
         $this->apiClient
             ->expects(self::once())
             ->method('login')
@@ -128,11 +129,7 @@ final class GusApiTest extends TestCase
     {
         $this->expectGetValueCall('StanDanych', '31-12-2014');
         self::assertEquals(
-            \DateTimeImmutable::createFromFormat(
-                'd-m-Y',
-                '31-12-2014',
-                new \DateTimeZone('Europe/Warsaw')
-            ),
+            new \DateTimeImmutable('2014-12-31 00:00:00', new \DateTimeZone('Europe/Warsaw')),
             $this->api->dataStatus()
         );
     }

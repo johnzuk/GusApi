@@ -40,13 +40,16 @@ class GusApi
     /**
      * @throws \SoapFault
      */
-    public function __construct(private string $userKey, string $env = 'prod', ?BuilderInterface $builder = null)
-    {
+    public function __construct(
+        #[\SensitiveParameter] private string $userKey,
+        string $env = 'prod',
+        ?BuilderInterface $builder = null
+    ) {
         $builder ??= new Builder($env);
         $this->apiClient = $builder->build();
     }
 
-    public static function createWithApiClient(string $userKey, GusApiClient $apiClient): self
+    public static function createWithApiClient(#[\SensitiveParameter] string $userKey, GusApiClient $apiClient): self
     {
         return new self($userKey, 'prod', new Builder('prod', $apiClient));
     }
@@ -72,7 +75,7 @@ class GusApi
         $result = $this->apiClient->login(new Login($this->userKey));
 
         if (empty($result->getZalogujResult())) {
-            throw new InvalidUserKeyException(sprintf("User key '%s' is invalid", $this->userKey));
+            throw new InvalidUserKeyException('User key is invalid');
         }
 
         $this->sessionId = $result->getZalogujResult();
@@ -120,7 +123,7 @@ class GusApi
         );
 
         $dataStatus = DateTimeImmutable::createFromFormat(
-            self::SERVICE_STATUS_DATE_FORMAT,
+            '!' . self::SERVICE_STATUS_DATE_FORMAT,
             $result->getGetValueResult(),
             new DateTimeZone(self::SERVICE_TIME_ZONE)
         );
