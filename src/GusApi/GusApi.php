@@ -321,6 +321,8 @@ class GusApi
     }
 
     /**
+     * GUS provides bulk reports only for the last seven days, starting from yesterday.
+     *
      * @return string[]
      *
      * @throws InvalidReportTypeException

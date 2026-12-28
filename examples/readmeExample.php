@@ -20,7 +20,7 @@ try {
 
     var_dump($gus->dataStatus());
     var_dump($gus->getBulkReport(
-        new DateTimeImmutable('2019-05-31'),
+        new DateTimeImmutable('yesterday', new DateTimeZone('Europe/Warsaw')),
         BulkReportTypes::REPORT_DELETED_LOCAL_UNITS
     ));
 

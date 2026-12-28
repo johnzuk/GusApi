@@ -54,11 +54,11 @@ See file [examples/readmeExample.php](examples/readmeExample.php).
 
 require_once '../vendor/autoload.php';
 
+use GusApi\BulkReportTypes;
 use GusApi\Exception\InvalidUserKeyException;
 use GusApi\Exception\NotFoundException;
 use GusApi\GusApi;
 use GusApi\ReportTypes;
-use GusApi\BulkReportTypes;
 
 try {
     $gus = new GusApi('your api key here');
@@ -72,7 +72,7 @@ try {
 
     var_dump($gus->dataStatus());
     var_dump($gus->getBulkReport(
-        new DateTimeImmutable('2019-05-31'),
+        new DateTimeImmutable('yesterday', new DateTimeZone('Europe/Warsaw')),
         BulkReportTypes::REPORT_DELETED_LOCAL_UNITS
     ));
 
