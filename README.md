@@ -18,21 +18,35 @@ This library uses [Composer](https://packagist.org/packages/gusapi/gusapi), just
 composer require gusapi/gusapi
 ```
 
+This installs the latest stable release (6.x). Version 7.x is under development on the `master` branch. To try it before the release:
+```bash
+composer require gusapi/gusapi:dev-master
+```
+
 Supported Versions
 ==================
 | Version | PHP version | BIR service version                   | Support                          | Doc  |
 |---------|-------------|---------------------------------------|----------------------------------|------|
-| 6.x     | >= 8.0      | BIR1.1 (available since October 2022) | Support ends on April 1, 2023    | [Doc](https://github.com/johnzuk/GusApi/blob/master/README.md)|
+| 7.x     | >= 8.1      | BIR1.2                                | In development                   | [Doc](https://github.com/johnzuk/GusApi/blob/master/README.md)|
+| 6.x     | >= 8.0 (>= 8.1 since 6.3.2) | BIR1.1, BIR1.2 since 6.3.0 | Support ends on April 1, 2023    | [Doc](https://github.com/johnzuk/GusApi/blob/6.3.2/README.md)|
 | 5.x     | >= 7.1      | BIR1.1 (available since May 2019)     | Support ends on December 1, 2020 | [Doc](https://github.com/johnzuk/GusApi/blob/5.0.0/README.md)|
 
-If you still use PHP <= 8.0 see documentation for 5.x version [HERE](https://github.com/johnzuk/GusApi/blob/5.0.0/README.md)
--------------------
-Upgrade from 5.x to 6.x
+If you use PHP 8.0, see the [documentation for 6.x](https://github.com/johnzuk/GusApi/blob/6.3.2/README.md). For PHP 7.x, see the [documentation for 5.x](https://github.com/johnzuk/GusApi/blob/5.0.0/README.md).
+
+Upgrade from 6.x to 7.x
 =========================
+The main changes in 7.x:
+
+* Error entries returned by GUS throw exceptions instead of being returned as report data.
+* An empty result with an inactive session throws `InvalidSessionException`.
+* Searches with several identifiers return the companies that were found and throw `NotFoundException` only when there are none.
+* `logout()` requires an active login and clears the session ID when it succeeds.
+* `getBulkReport()` converts the given date to the `Europe/Warsaw` time zone, which can change the calendar day.
+* `Builder` accepts custom SOAP options and a socket timeout.
+
 For more information see [UPGRADE.md](UPGRADE.md).
 
-
-Example for 6.x
+Example for 7.x
 ======================
 See file [examples/readmeExample.php](examples/readmeExample.php).
 
@@ -87,6 +101,20 @@ try {
 }
 
 ```
+
+Error handling
+======================
+Searches and reports can throw these exceptions:
+
+| Exception | Reason |
+|-----------|--------|
+| `GusApi\Exception\NotFoundException` | No data was found |
+| `GusApi\Exception\InvalidSessionException` | The session is no longer active; call `login()` and repeat the request |
+| `GusApi\Exception\InvalidServerResponseException` | GUS returned another error |
+| `BadMethodCallException` | `login()` has not been called, or the session was closed with `logout()` |
+| `SoapFault` | Connection or SOAP error |
+
+`InvalidSessionException` extends `InvalidServerResponseException`, so catch it first if you handle them differently.
 
 Timeouts and other SOAP options
 ======================
