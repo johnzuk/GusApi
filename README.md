@@ -18,16 +18,16 @@ This library uses [Composer](https://packagist.org/packages/gusapi/gusapi), just
 composer require gusapi/gusapi
 ```
 
-This installs the latest stable release (6.x). Version 7.x is under development on the `master` branch. To try it before the release:
+This installs the latest stable release (7.x). To stay on 6.x:
 ```bash
-composer require gusapi/gusapi:dev-master
+composer require gusapi/gusapi:^6.3
 ```
 
 Supported Versions
 ==================
 | Version | PHP version | BIR service version                   | Support                          | Doc  |
 |---------|-------------|---------------------------------------|----------------------------------|------|
-| 7.x     | >= 8.1      | BIR1.2                                | In development                   | [Doc](https://github.com/johnzuk/GusApi/blob/master/README.md)|
+| 7.x     | >= 8.1      | BIR1.2                                | Supported                        | [Doc](https://github.com/johnzuk/GusApi/blob/master/README.md)|
 | 6.x     | >= 8.0 (>= 8.1 since 6.3.2) | BIR1.1, BIR1.2 since 6.3.0 | Support ends on April 1, 2023    | [Doc](https://github.com/johnzuk/GusApi/blob/6.3.2/README.md)|
 | 5.x     | >= 7.1      | BIR1.1 (available since May 2019)     | Support ends on December 1, 2020 | [Doc](https://github.com/johnzuk/GusApi/blob/5.0.0/README.md)|
 
@@ -54,11 +54,11 @@ See file [examples/readmeExample.php](examples/readmeExample.php).
 
 require_once '../vendor/autoload.php';
 
+use GusApi\BulkReportTypes;
 use GusApi\Exception\InvalidUserKeyException;
 use GusApi\Exception\NotFoundException;
 use GusApi\GusApi;
 use GusApi\ReportTypes;
-use GusApi\BulkReportTypes;
 
 try {
     $gus = new GusApi('your api key here');
@@ -72,7 +72,7 @@ try {
 
     var_dump($gus->dataStatus());
     var_dump($gus->getBulkReport(
-        new DateTimeImmutable('2019-05-31'),
+        new DateTimeImmutable('yesterday', new DateTimeZone('Europe/Warsaw')),
         BulkReportTypes::REPORT_DELETED_LOCAL_UNITS
     ));
 
